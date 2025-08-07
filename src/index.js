@@ -5,6 +5,7 @@ const killPort = require('kill-port');
 const path = require('path');
 const itemsRouter = require('./routes/items');
 const statsRouter = require('./routes/stats');
+const apitestRouter = require('./routes/apitest');
 const { initRuntimeConfig } = require('./config/runtimeConfig');
 require('dotenv').config();
 
@@ -16,9 +17,23 @@ app.use(cors({ origin: `http://localhost:${PORT}` }));
 app.use(express.json());
 app.use(morgan('dev'));
 
+app.get('/', (req, res) => {
+    res.json({
+        message: 'Assessment API Server Running!',
+        status: 'success',
+        endpoints: [
+            '/api/items',
+            '/api/stats', 
+            '/api/Noahapitest'
+        ],
+        port: PORT
+    });
+});
+
 // Routes
 app.use('/api/items', itemsRouter);
 app.use('/api/stats', statsRouter);
+app.use('/api/Noahapitest', apitestRouter )
 
 /**
  * @route    [HTTP_METHOD] /api/endpoint
@@ -49,44 +64,29 @@ if (process.env.NODE_ENV === 'production') {
     });
 }
 
-const startServer = async (port) => {
-    await initRuntimeConfig();
-    const server = app.listen(port, () => {
-        console.log(`Backend running on http://localhost:${port}`);
-    });
-
-    const shutdownHandler = (signal) => {
-        console.log(`\nCaught ${signal}. Shutting down gracefully...`);
-        server.close(() => {
-            console.log('Server closed. Port released.');
-            process.exit(0);
+const startServer = async () => {
+    try {
+        await initRuntimeConfig();
+        
+        app.listen(PORT, () => {
+            console.log(`✅ Server running on http://localhost:${PORT}`);
         });
-
-        setTimeout(() => {
-            console.error('Force exiting after timeout');
-            process.exit(1);
-        }, 5000);
-    };
-
-    process.on('SIGINT', () => shutdownHandler('SIGINT'));
-    process.on('SIGTERM', () => shutdownHandler('SIGTERM'));
-    process.on('uncaughtException', (err) => {
-        console.error('Uncaught Exception:', err);
-        shutdownHandler('uncaughtException');
-    });
+    } catch (error) {
+        console.error('Failed to start:', error);
+    }
 };
 
-const safeStart = (port) => {
-    // Kill port BEFORE starting server
-    killPort(port, 'tcp')
-        .then(() => {
-            console.log(`Port ${port} free. Starting fresh server...`);
-            startServer(port);
-        })
-        .catch((err) => {
-            console.log(`Port ${port} use. restart server...`);
-            safeStart(port + 1);
+const safeStart = async () => {
+    try {
+        await killPort(PORT, 'tcp').catch(() => {});
+        await initRuntimeConfig();
+        
+        app.listen(PORT, () => {
+            console.log(`✅ Server running on http://localhost:${PORT}`);
         });
-}
+    } catch (error) {
+        console.error('Failed to start:', error);
+    }
+};
 
-safeStart(PORT);
+startServer(PORT);

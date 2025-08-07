@@ -1,5 +1,6 @@
 
 const EthMainnet = "https://mainnet.infura.io/v3/758874998f5bd0c393da094e1967a72b"
+const SepoliaTestnet = "https://eth-sepolia.g.alchemy.com/v2/aleYeT5BI1MFFXJw37SiYu_FdeYMaMqb"
 const PolygonMainnet = "https://polygon-mainnet.infura.io/v3/758874998f5bd0c393da094e1967a72b"
 const BscMainnet = "https://bsc-dataseed.binance.org"
 const ArbitrumMainnet = "https://arb1.arbitrum.io/rpc"
@@ -14,5 +15,6 @@ const Optimism = "https://mainnet.optimism.io"
 const Palm = "https://palm-mainnet.infura.io/v3/758874998f5bd0c393da094e1967a72b"
 const Ronin = "https://api.roninchain.com"
 const xDai = "https://rpc.xdaichain.com"
+const contractAddress = "0xD4882E86F161b87396b696A6727A125a4AD5f1ef"
 
-module.exports =  { EthMainnet, PolygonMainnet, BscMainnet, ArbitrumMainnet, Avalanche, Fantom, Harmony, Heco, Klay, Matic, Moonbeam, Optimism, Palm, Ronin, xDai };
+module.exports =  { EthMainnet, SepoliaTestnet, PolygonMainnet, BscMainnet, ArbitrumMainnet, Avalanche, Fantom, Harmony, Heco, Klay, Matic, Moonbeam, Optimism, Palm, Ronin, xDai, contractAddress };
